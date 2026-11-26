@@ -1,7 +1,6 @@
-const dayElement = document.getElementById("day");
 const clockElement = document.getElementById("clock");
-const dateElement = document.getElementById("date");
-const overlay = document.getElementById("idleOverlay");
+const cpuElement = document.getElementById("cpuTemp");
+const gpuElement = document.getElementById("gpuTemp");
 
 const days = [
     "Sunday",
@@ -29,58 +28,49 @@ const months = [
 ];
 
 function updateClock() {
-
     const now = new Date();
-
-    const day = days[now.getDay()].toUpperCase();
-
-    const month = months[now.getMonth()].toUpperCase();
-
-    const date = now.getDate();
-
-    const year = now.getFullYear();
 
     let h = String(now.getHours()).padStart(2, "0");
     let m = String(now.getMinutes()).padStart(2, "0");
     let s = String(now.getSeconds()).padStart(2, "0");
 
-    dayElement.innerHTML = day;
-
-    clockElement.innerHTML = `${h} : ${m} : ${s}`;
-
-    dateElement.innerHTML = `${month} ${date}, ${year}`;
+    clockElement.textContent = `${h} : ${m} : ${s}`;
 }
+
+function updateTemperature(element, sensor) {
+    const temperature = sensor && sensor.temperature;
+
+    if (typeof temperature === "number" && Number.isFinite(temperature)) {
+        element.textContent = `${Math.round(temperature)}°`;
+    } else {
+        element.textContent = "--°";
+    }
+}
+
+/*
+ * NZXT CAM Web Integration API.
+ * CAM calls this callback approximately once per second.
+ * Keep the NZXT-provided v1 object intact because it contains
+ * the display's width, height, shape, and target FPS.
+ */
+window.nzxt = window.nzxt || {};
+window.nzxt.v1 = window.nzxt.v1 || {};
+
+const nzxtV1 = window.nzxt.v1;
+
+// Use the actual display dimensions supplied by CAM when available.
+if (typeof nzxtV1.width === "number" && typeof nzxtV1.height === "number") {
+    document.documentElement.style.setProperty("--display-width", `${nzxtV1.width}px`);
+    document.documentElement.style.setProperty("--display-height", `${nzxtV1.height}px`);
+}
+
+nzxtV1.onMonitoringDataUpdate = (data) => {
+    const cpus = Array.isArray(data && data.cpus) ? data.cpus : [];
+    const gpus = Array.isArray(data && data.gpus) ? data.gpus : [];
+
+    updateTemperature(cpuElement, cpus[0]);
+    updateTemperature(gpuElement, gpus[0]);
+};
 
 setInterval(updateClock, 1000);
-
 updateClock();
-
-
-
-/* -------------------------- */
-/* AFK detection */
-/* -------------------------- */
-
-let idleTimeout;
-
-const idleMinutes = 0.5;
-
-function resetIdle() {
-
-    overlay.style.opacity = 0;
-
-    clearTimeout(idleTimeout);
-
-    idleTimeout = setTimeout(() => {
-
-        overlay.style.opacity = .65;
-
-    }, idleMinutes * 60000);
-
-}
-
-window.addEventListener("mousemove", resetIdle);
-window.addEventListener("keydown", resetIdle);
-window.addEventListener("mousedown", resetIdle);
-
-resetIdle();

@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Project Kronos</title>
 
     <link rel="stylesheet" href="style.css">
@@ -13,7 +14,17 @@
 
     <div id="centerBand">
 
-        <div id="day">MONDAY</div>
+        <div id="temperatures">
+            <div class="temperature">
+                <div class="temperatureLabel">CPU</div>
+                <div class="temperatureValue" id="cpuTemp">--°</div>
+            </div>
+
+            <div class="temperature">
+                <div class="temperatureLabel">GPU</div>
+                <div class="temperatureValue" id="gpuTemp">--°</div>
+            </div>
+        </div>
 
         <div id="clock">
             00 : 00 : 00
@@ -22,8 +33,6 @@
         <!--<div id="date"></div>-->
 
     </div>
-
-    <div id="idleOverlay"></div>
 
     <script src="script.js"></script>
 
